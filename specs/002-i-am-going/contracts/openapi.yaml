@@ -1,9 +1,20 @@
 openapi: 3.0.0
 info:
-  title: Trading Signal System API
+  title: Trading Signal System Web API
   version: 1.0.0
 paths:
   /strategies:
+    get:
+      summary: Get all trading strategies
+      responses:
+        '200':
+          description: A list of trading strategies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Strategy'
     post:
       summary: Create a new trading strategy
       requestBody:
@@ -35,15 +46,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Strategy'
-  /strategies/{strategy_id}/backtest:
+  /backtests:
     post:
-      summary: Backtest a trading strategy
-      parameters:
-        - name: strategy_id
-          in: path
-          required: true
-          schema:
-            type: string
+      summary: Run a new backtest
       requestBody:
         required: true
         content:
@@ -51,6 +56,8 @@ paths:
             schema:
               type: object
               properties:
+                strategy_id:
+                  type: string
                 start_time:
                   type: string
                   format: date-time
@@ -80,22 +87,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BacktestResult'
-  /strategies/{strategy_id}/papertrade:
-    post:
-      summary: Start paper trading a strategy
-      parameters:
-        - name: strategy_id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: The paper trading account
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaperTradingAccount'
 components:
   schemas:
     Strategy:
@@ -131,13 +122,4 @@ components:
         max_drawdown:
           type: number
         average_trade_duration:
-          type: number
-    PaperTradingAccount:
-      type: object
-      properties:
-        id:
-          type: string
-        user_id:
-          type: string
-        balance:
           type: number

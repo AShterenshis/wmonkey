@@ -1,0 +1,14 @@
+[project]
+name = "trading_cli"
+version = "0.1.0"
+description = "A CLI for the Trading Signal System."
+dependencies = ["click"]
+
+[project.scripts]
+trading-cli = "cli.src.main:cli"
+
+[tool.ruff]
+line-length = 88
+
+[tool.black]
+line-length = 88

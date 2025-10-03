@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="/static/output.css" rel="stylesheet">
+</head>
+<body>
+  <h1 class="text-3xl font-bold underline">
+    Create Strategy
+  </h1>
+  <form action="/strategies" method="post">
+    <div>
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name">
+    </div>
+    <div>
+      <label for="description">Description</label>
+      <textarea id="description" name="description"></textarea>
+    </div>
+    <div>
+      <label for="code">Code</label>
+      <textarea id="code" name="code"></textarea>
+    </div>
+    <button type="submit">Create</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[project]
+name = "trading_web"
+version = "0.1.0"
+description = "A web interface for the Trading Signal System."
+dependencies = ["fastapi", "uvicorn"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.black]
+line-length = 88

@@ -52,6 +52,17 @@ When creating this spec from a user prompt:
 
 ---
 
+## Clarifications
+
+### Session 2025-10-03
+- Q: What is the expected format for defining a trading strategy? → A: A Python-based scripting language
+- Q: Besides balance and profit, what specific metrics are essential for trading statistics? → A: positive and negative trades
+- Q: For the initial version, which financial market should be supported besides BTC-USDT? → A: ETH-USDT
+- Q: What type of interactive interface is expected? → A: Web-based application
+- Q: What is the preferred database for storing trading data? → A: SQLite
+
+---
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### Primary User Story
@@ -70,13 +81,14 @@ As a trader, I want to create, backtest, and tune trading strategies for financi
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
-- **FR-001**: The system MUST allow users to create trading strategies. [NEEDS CLARIFICATION: What is the expected format for defining a strategy? A scripting language, a visual editor, or something else?]
+- **FR-001**: The system MUST allow users to create trading strategies using a Python-based scripting language.
 - **FR-002**: The system MUST provide backtesting capabilities for user-created strategies against historical market data.
 - **FR-003**: The system MUST offer a paper trading option to simulate trading with a strategy.
-- **FR-004**: The system MUST display trading statistics, including balance, profit, and other relevant metrics. [NEEDS CLARIFICATION: What specific metrics should be included in "all other stuff for trading strategies"?]
+- **FR-004**: The system MUST display trading statistics, including balance, profit, and the number of positive and negative trades.
 - **FR-005**: The system MUST provide an option for tuning trading strategy parameters.
-- **FR-006**: The system MUST support both financial and crypto markets. [NEEDS CLARIFICATION: Which specific markets and data sources should be supported?]
-- **FR-007**: The system MUST have an interactive interface. [NEEDS CLARIFICATION: What are the expectations for the interactive interface? Web-based, desktop application, etc.?]
+- **FR-006**: The system MUST support the BTC-USDT and ETH-USDT crypto markets.
+- **FR-007**: The system MUST have a web-based interactive interface.
+- **FR-008**: The system MUST use SQLite for storing trading data.
 
 ### Key Entities *(include if feature involves data)*
 - **Trading Strategy**: Represents a user-defined set of rules for generating trading signals.

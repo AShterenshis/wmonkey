@@ -31,7 +31,7 @@
 - Phase 3-4: Implementation execution (manual or via tools)
 
 ## Summary
-The primary requirement is to build a web-based system for creating, backtesting, and paper trading trading strategies for financial and crypto markets. The technical approach involves a Python backend with FastAPI, and a frontend built with HTMX and Tailwind CSS. TradingView will be used for chart visualization, and Binance will be the data source for BTC-USDT.
+The primary requirement is to build a system for creating, backtesting, and paper trading trading strategies. The technical approach will be library-first, with a core Python library containing the trading logic, a CLI for interaction, and a separate web interface built with FastAPI, HTMX, and Tailwind CSS that consumes the library.
 
 ## Project Structure
 
@@ -48,22 +48,27 @@ specs/002-i-am-going/
 
 ### Source Code (repository root)
 ```
-backend/
+lib/
 ├── src/
 │   ├── models/
 │   ├── services/
-│   └── api/
+│   └── core/
 └── tests/
 
-frontend/
+cli/
 ├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── templates/
+└── tests/
+
+web/
+├── backend/
+│   ├── src/
+│   └── tests/
+└── frontend/
+    ├── src/
+    └── templates/
 ```
 
-**Structure Decision**: The project will be structured as a web application with a separate backend and frontend.
+**Structure Decision**: The project will be structured as a core library, a CLI, and a web interface, following the Library-First principle of the constitution.
 
 ## Phase 0: Outline & Research
 1. **Extract unknowns from Technical Context** above:
@@ -168,7 +173,7 @@ frontend/
 
 **Gate Status**:
 - [x] Initial Constitution Check: PASS
-- [ ] Post-Design Constitution Check: PASS
+- [x] Post-Design Constitution Check: PASS
 - [x] All NEEDS CLARIFICATION resolved
 - [ ] Complexity deviations documented
 
