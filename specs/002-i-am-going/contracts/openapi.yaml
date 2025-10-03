@@ -1,0 +1,143 @@
+openapi: 3.0.0
+info:
+  title: Trading Signal System API
+  version: 1.0.0
+paths:
+  /strategies:
+    post:
+      summary: Create a new trading strategy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Strategy'
+      responses:
+        '201':
+          description: The created trading strategy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Strategy'
+  /strategies/{strategy_id}:
+    get:
+      summary: Get a trading strategy
+      parameters:
+        - name: strategy_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The trading strategy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Strategy'
+  /strategies/{strategy_id}/backtest:
+    post:
+      summary: Backtest a trading strategy
+      parameters:
+        - name: strategy_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                start_time:
+                  type: string
+                  format: date-time
+                end_time:
+                  type: string
+                  format: date-time
+      responses:
+        '200':
+          description: The backtest result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BacktestResult'
+  /backtests/{backtest_id}:
+    get:
+      summary: Get the results of a backtest
+      parameters:
+        - name: backtest_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The backtest result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BacktestResult'
+  /strategies/{strategy_id}/papertrade:
+    post:
+      summary: Start paper trading a strategy
+      parameters:
+        - name: strategy_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The paper trading account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperTradingAccount'
+components:
+  schemas:
+    Strategy:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        code:
+          type: string
+    BacktestResult:
+      type: object
+      properties:
+        id:
+          type: string
+        strategy_id:
+          type: string
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+        total_pl:
+          type: number
+        win_loss_ratio:
+          type: number
+        sharpe_ratio:
+          type: number
+        max_drawdown:
+          type: number
+        average_trade_duration:
+          type: number
+    PaperTradingAccount:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        balance:
+          type: number
