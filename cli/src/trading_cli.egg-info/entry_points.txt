@@ -1,0 +1,2 @@
+[console_scripts]
+trading-cli = cli.src.main:cli

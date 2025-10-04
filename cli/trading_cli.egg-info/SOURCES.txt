@@ -1,0 +1,10 @@
+README.md
+pyproject.toml
+setup.py
+tests/test_commands.py
+trading_cli.egg-info/PKG-INFO
+trading_cli.egg-info/SOURCES.txt
+trading_cli.egg-info/dependency_links.txt
+trading_cli.egg-info/entry_points.txt
+trading_cli.egg-info/requires.txt
+trading_cli.egg-info/top_level.txt
