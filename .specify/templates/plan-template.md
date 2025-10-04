@@ -47,11 +47,7 @@
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-- **I. Library-First**: Does the proposed solution start as a standalone library?
-- **II. CLI Interface**: Does the library expose its functionality via a CLI?
-- **III. Test-First (NON-NEGOTIABLE)**: Are tests written before implementation?
-- **IV. Integration Testing**: Are integration tests included for all contracts and user stories?
-- **V. Type-Aware TDD**: Is the code developed with type safety in mind, and are tests written to enforce type contracts?
+[Gates determined based on constitution file]
 
 ## Project Structure
 
@@ -156,7 +152,7 @@ directories captured above]
    - Quickstart test = story validation steps
 
 5. **Update agent file incrementally** (O(1) operation):
-   - Run `.specify/scripts/bash/update-agent-context.sh gemini`
+   - Run `.specify/scripts/bash/update-agent-context.sh claude`
      **IMPORTANT**: Execute it exactly as specified above. Do not add or remove any arguments.
    - If exists: Add only NEW tech from current plan
    - Preserve manual additions between markers
@@ -220,4 +216,4 @@ directories captured above]
 - [ ] Complexity deviations documented
 
 ---
-*Based on Constitution v1.1.0 - See `/memory/constitution.md`*
+*Based on Constitution v2.1.1 - See `/memory/constitution.md`*

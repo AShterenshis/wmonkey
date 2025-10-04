@@ -1,6 +1,8 @@
 import sqlite3
+import os
 
-DATABASE_FILE = "trading.db"
+# Use absolute path to database file
+DATABASE_FILE = os.path.join(os.path.dirname(__file__), "../../../trading.db")
 
 def get_db_connection():
     conn = sqlite3.connect(DATABASE_FILE)

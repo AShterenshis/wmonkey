@@ -21,9 +21,9 @@
 
 ## Markets and Data Sources
 
-* **Decision**: Initially, we will support the BTC-USDT pair from Binance.
-* **Rationale**: This is a popular and liquid market, and the Binance API is well-documented and reliable. We can add more markets and data sources later.
-* **Alternatives considered**: Other exchanges (e.g., Coinbase, Kraken), other pairs (e.g., ETH-USDT).
+* **Decision**: Initially, we will support BTC-USDT and ETH-USDT pairs from Binance.
+* **Rationale**: These are the two most popular and liquid crypto markets. The Binance API is well-documented and reliable. Both pairs will be supported from v1.0 per spec requirements (FR-006).
+* **Alternatives considered**: Other exchanges (e.g., Coinbase, Kraken), additional pairs.
 
 ## Interactive Interface
 

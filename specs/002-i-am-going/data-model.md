@@ -1,5 +1,13 @@
 # Data Model
 
+## User
+
+*   **Description**: Represents a user of the trading system. (Note: v1.0 uses simplified single-user mode. Multi-user authentication/authorization is planned for v2.0)
+*   **Fields**:
+    *   `id`: Unique identifier
+    *   `username`: User's login name
+    *   `created_at`: Account creation timestamp
+
 ## Trading Strategy
 
 *   **Description**: Represents a user-defined set of rules for generating trading signals.
@@ -8,7 +16,7 @@
     *   `name`: Name of the strategy
     *   `description`: Description of the strategy
     *   `code`: The Python code for the strategy
-    *   `user_id`: The user who created the strategy
+    *   `user_id`: The user who created the strategy (FK to User)
 
 ## Trade Signal
 
@@ -30,6 +38,8 @@
     *   `start_time`: The start time of the backtest
     *   `end_time`: The end time of the backtest
     *   `total_pl`: The total profit or loss
+    *   `positive_trades`: The total count of winning trades
+    *   `negative_trades`: The total count of losing trades
     *   `win_loss_ratio`: The ratio of winning trades to losing trades
     *   `sharpe_ratio`: The Sharpe ratio of the strategy
     *   `max_drawdown`: The maximum drawdown of the strategy

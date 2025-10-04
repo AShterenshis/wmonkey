@@ -14,6 +14,8 @@ class BacktestResult:
     start_time: str
     end_time: str
     total_pl: float
+    positive_trades: int
+    negative_trades: int
     win_loss_ratio: float
     sharpe_ratio: float
     max_drawdown: float

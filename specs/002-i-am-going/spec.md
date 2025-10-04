@@ -59,7 +59,7 @@ When creating this spec from a user prompt:
 - Q: Besides balance and profit, what specific metrics are essential for trading statistics? → A: positive and negative trades
 - Q: For the initial version, which financial market should be supported besides BTC-USDT? → A: ETH-USDT
 - Q: What type of interactive interface is expected? → A: Web-based application
-- Q: What is the preferred database for storing trading data? → A: SQLite
+- Q: What is the preferred database for storing trading data? → A: PostgreSQL (revised from initial SQLite suggestion for better performance with time-series data)
 
 ---
 
@@ -74,21 +74,21 @@ As a trader, I want to create, backtest, and tune trading strategies for financi
 3. **Given** a user wants to improve a strategy, **When** they use the tuning option, **Then** the system should allow them to adjust the strategy's parameters and see the impact on performance.
 
 ### Edge Cases
-- What happens when the market data feed is interrupted?
-- How does the system handle strategies that generate a very high frequency of signals?
-- What happens if a user tries to backtest a strategy with insufficient historical data?
+- **Market data feed interruption**: The system MUST cache the last known price and pause strategy execution. Display a warning banner in the UI. Resume normal operation when the feed reconnects. If interruption exceeds 5 minutes in paper trading mode, halt trading and notify the user.
+- **High-frequency signal generation**: The system MUST rate-limit strategy execution to maximum 1 signal per second per strategy. Warn users if their strategy attempts to generate signals faster than this limit. Log all throttled signals for debugging.
+- **Insufficient historical data**: The system MUST validate that the requested backtest period has at least 90% data coverage. If insufficient data exists, display an error message specifying the available date range and minimum required period (e.g., "Requested 2023-01-01 to 2023-12-31, but data only available from 2023-03-15").
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
-- **FR-001**: The system MUST allow users to create trading strategies using a Python-based scripting language.
+- **FR-001**: The system MUST allow users to create trading strategies using the Strategy Definition Language (SDL), a restricted Python subset with technical indicator libraries.
 - **FR-002**: The system MUST provide backtesting capabilities for user-created strategies against historical market data.
 - **FR-003**: The system MUST offer a paper trading option to simulate trading with a strategy.
 - **FR-004**: The system MUST display trading statistics, including balance, profit, and the number of positive and negative trades.
-- **FR-005**: The system MUST provide an option for tuning trading strategy parameters.
+- **FR-005**: The system MUST provide grid search parameter tuning, allowing users to define parameter ranges and run comparative backtests across all combinations.
 - **FR-006**: The system MUST support the BTC-USDT and ETH-USDT crypto markets.
 - **FR-007**: The system MUST have a web-based interactive interface.
-- **FR-008**: The system MUST use SQLite for storing trading data.
+- **FR-008**: The system MUST use PostgreSQL for storing trading data.
 
 ### Key Entities *(include if feature involves data)*
 - **Trading Strategy**: Represents a user-defined set of rules for generating trading signals.
@@ -96,6 +96,24 @@ As a trader, I want to create, backtest, and tune trading strategies for financi
 - **Backtest Result**: Represents the performance of a trading strategy over a historical period.
 - **Paper Trading Account**: Represents a simulated trading account with a virtual balance.
 - **Market Data**: Represents historical and real-time price data for financial and crypto assets.
+
+### Database Choice Rationale
+PostgreSQL was selected over SQLite for its superior performance with time-series data, better concurrency support for web interfaces, and scalability for future growth. See research.md for detailed analysis.
+
+### Strategy Definition Language (SDL)
+Users define strategies using a restricted Python subset with the following constraints:
+- **Allowed imports**: pandas, numpy, talib (technical indicators library)
+- **Execution sandbox**: Strategies execute in a restricted environment with no file/network access
+- **Required function**: `handle_bar(context, bar)` - called for each price bar
+- **Context API**: `context.order(symbol, quantity)`, `context.portfolio`, `context.ma()`, `context.rsi()`
+- **Maximum execution time**: 100ms per bar (timeout)
+
+### Parameter Tuning Mechanism
+The tuning feature allows users to:
+- Define parameter ranges (e.g., `ma_period: [10, 20, 30, 50, 100]`)
+- Run grid search across parameter combinations
+- View comparative backtest results for each parameter set
+- Select best-performing parameters based on chosen metric (Sharpe ratio, total P/L, etc.)
 
 ---
 

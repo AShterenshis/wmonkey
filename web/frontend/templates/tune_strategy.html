@@ -1,0 +1,145 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="/static/output.css" rel="stylesheet">
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body class="bg-gray-100 p-8">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6 text-gray-800">
+      Parameter Tuning
+    </h1>
+
+    <!-- Tuning Form -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <form hx-post="/tune" hx-target="#results" hx-swap="innerHTML">
+        <div class="mb-4">
+          <label class="block text-gray-700 text-sm font-bold mb-2" for="strategy_id">
+            Strategy ID
+          </label>
+          <input
+            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+            id="strategy_id"
+            name="strategy_id"
+            type="text"
+            placeholder="Enter strategy ID"
+            required
+          />
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-gray-700 text-sm font-bold mb-2">
+            Parameters to Tune
+          </label>
+          <div id="parameters" class="space-y-2">
+            <div class="flex gap-2">
+              <input
+                class="shadow appearance-none border rounded py-2 px-3 text-gray-700 flex-1"
+                type="text"
+                name="param_name_0"
+                placeholder="Parameter name (e.g., ma_period)"
+              />
+              <input
+                class="shadow appearance-none border rounded py-2 px-3 text-gray-700 flex-1"
+                type="text"
+                name="param_values_0"
+                placeholder="Values (e.g., 10,20,30)"
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="addParameter()"
+            class="mt-2 bg-blue-500 hover:bg-blue-700 text-white font-bold py-1 px-3 rounded text-sm"
+          >
+            + Add Parameter
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="start_time">
+              Start Time
+            </label>
+            <input
+              class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"
+              id="start_time"
+              name="start_time"
+              type="datetime-local"
+              required
+            />
+          </div>
+          <div>
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="end_time">
+              End Time
+            </label>
+            <input
+              class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"
+              id="end_time"
+              name="end_time"
+              type="datetime-local"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <label class="block text-gray-700 text-sm font-bold mb-2" for="metric">
+            Optimization Metric
+          </label>
+          <select
+            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"
+            id="metric"
+            name="metric"
+          >
+            <option value="sharpe_ratio">Sharpe Ratio</option>
+            <option value="total_pl">Total P/L</option>
+            <option value="win_loss_ratio">Win/Loss Ratio</option>
+            <option value="max_drawdown">Max Drawdown</option>
+          </select>
+        </div>
+
+        <button
+          class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full"
+          type="submit"
+        >
+          Run Tuning
+        </button>
+      </form>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results" class="bg-white rounded-lg shadow-md p-6">
+      <p class="text-gray-600 text-center">Run tuning to see results</p>
+    </div>
+  </div>
+
+  <script>
+    let paramCount = 1;
+
+    function addParameter() {
+      const container = document.getElementById('parameters');
+      const div = document.createElement('div');
+      div.className = 'flex gap-2';
+      div.innerHTML = `
+        <input
+          class="shadow appearance-none border rounded py-2 px-3 text-gray-700 flex-1"
+          type="text"
+          name="param_name_${paramCount}"
+          placeholder="Parameter name"
+        />
+        <input
+          class="shadow appearance-none border rounded py-2 px-3 text-gray-700 flex-1"
+          type="text"
+          name="param_values_${paramCount}"
+          placeholder="Values (comma-separated)"
+        />
+      `;
+      container.appendChild(div);
+      paramCount++;
+    }
+  </script>
+</body>
+</html>

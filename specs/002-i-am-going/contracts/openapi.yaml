@@ -115,6 +115,10 @@ components:
           format: date-time
         total_pl:
           type: number
+        positive_trades:
+          type: integer
+        negative_trades:
+          type: integer
         win_loss_ratio:
           type: number
         sharpe_ratio:

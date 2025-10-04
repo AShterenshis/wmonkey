@@ -32,5 +32,22 @@ class TestApi(unittest.TestCase):
         response = self.client.get("/backtests/123")
         self.assertEqual(response.status_code, 404)
 
+    def test_tune_strategy(self):
+        response = self.client.post("/tune", json={
+            "strategy_id": "123",
+            "param_grid": {
+                "ma_period": [10, 20, 30],
+                "threshold": [0.01, 0.02]
+            },
+            "start_time": "2023-01-01T00:00:00Z",
+            "end_time": "2023-12-31T23:59:59Z",
+            "metric": "sharpe_ratio"
+        })
+        self.assertEqual(response.status_code, 200)
+        result = response.json()
+        self.assertIn("best_parameters", result)
+        self.assertIn("best_result", result)
+        self.assertIn("all_results", result)
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backtest Results - Trading Signal System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+  <nav class="bg-blue-600 text-white p-4">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold">Trading Signal System</h1>
+      <a href="/" class="text-white hover:text-blue-200">← Home</a>
+    </div>
+  </nav>
+
+  <div class="container mx-auto p-8">
+    <h2 class="text-3xl font-bold mb-6">Backtest Results</h2>
+
+    {% if backtests %}
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+      <table class="w-full">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Strategy</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Period</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">P/L</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Return %</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trades</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sharpe</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          {% for backtest in backtests %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm font-medium text-gray-900">{{ backtest.strategy_name or 'Unknown' }}</div>
+              <div class="text-sm text-gray-500">{{ backtest.strategy_id[:8] }}...</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ backtest.start_time[:10] }} to {{ backtest.end_time[:10] }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              {% if backtest.total_pl is not none %}
+              <span class="text-sm font-semibold {% if backtest.total_pl > 0 %}text-green-600{% elif backtest.total_pl < 0 %}text-red-600{% else %}text-gray-600{% endif %}">
+                ${{ "%.2f"|format(backtest.total_pl) }}
+              </span>
+              {% else %}
+              <span class="text-sm text-gray-400">N/A</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              {% if backtest.total_pl is not none %}
+              <span class="text-sm font-semibold {% if backtest.total_pl > 0 %}text-green-600{% elif backtest.total_pl < 0 %}text-red-600{% else %}text-gray-600{% endif %}">
+                {{ "%.2f"|format((backtest.total_pl / 10000) * 100) }}%
+              </span>
+              {% else %}
+              <span class="text-sm text-gray-400">N/A</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              {% if backtest.positive_trades is not none and backtest.negative_trades is not none %}
+                {{ backtest.positive_trades + backtest.negative_trades }}
+              {% else %}
+                N/A
+              {% endif %}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              {% if backtest.sharpe_ratio is not none %}
+                {{ "%.3f"|format(backtest.sharpe_ratio) }}
+              {% else %}
+                N/A
+              {% endif %}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <a href="/backtests/{{ backtest.id }}/view" class="text-blue-600 hover:text-blue-900">View Details</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+      <p class="text-gray-500">No backtest results yet. Run a backtest to see results here.</p>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

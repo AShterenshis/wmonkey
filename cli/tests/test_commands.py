@@ -30,5 +30,20 @@ class TestCommands(unittest.TestCase):
         self.assertEqual(result.exit_code, 0)
         self.assertIn("Backtest not found", result.output)
 
+    def test_tune(self):
+        runner = CliRunner()
+        result = runner.invoke(cli, [
+            "tune",
+            "--strategy-id", "123",
+            "--param", "ma_period:10,20,30",
+            "--param", "threshold:0.01,0.02",
+            "--start-time", "2023-01-01T00:00:00Z",
+            "--end-time", "2023-12-31T23:59:59Z",
+            "--metric", "sharpe_ratio"
+        ])
+        self.assertEqual(result.exit_code, 0)
+        self.assertIn("Tuning completed", result.output)
+        self.assertIn("Best parameters", result.output)
+
 if __name__ == '__main__':
     unittest.main()
