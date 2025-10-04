@@ -1,0 +1,189 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backtest Chart - Trading Signal System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body class="bg-gray-100">
+  <nav class="bg-blue-600 text-white p-4">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold">Trading Signal System</h1>
+      <div class="space-x-4">
+        <a href="/backtests/view" class="text-white hover:text-blue-200">← Back to List</a>
+        <a href="/" class="text-white hover:text-blue-200">Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mx-auto p-8">
+    <!-- Summary Panel -->
+    <div class="bg-white rounded-lg shadow-lg p-8 mb-6">
+      <h2 class="text-3xl font-bold mb-2">{{ backtest.strategy_name or 'Backtest Results' }}</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mt-4">
+        <div>
+          <span class="text-gray-600">Backtest ID:</span>
+          <span class="font-mono text-xs">{{ backtest.id[:8] }}...</span>
+        </div>
+        <div>
+          <span class="text-gray-600">Period:</span>
+          <span class="font-semibold">{{ backtest.start_time[:10] }} to {{ backtest.end_time[:10] }}</span>
+        </div>
+        {% if backtest.total_pl is not none %}
+        <div>
+          <span class="text-gray-600">Total P/L:</span>
+          <span class="font-semibold {% if backtest.total_pl > 0 %}text-green-600{% elif backtest.total_pl < 0 %}text-red-600{% else %}text-gray-600{% endif %}">
+            ${{ "%.2f"|format(backtest.total_pl) }}
+          </span>
+        </div>
+        <div>
+          <span class="text-gray-600">Return:</span>
+          <span class="font-semibold {% if backtest.total_pl > 0 %}text-green-600{% elif backtest.total_pl < 0 %}text-red-600{% else %}text-gray-600{% endif %}">
+            {{ "%.2f"|format((backtest.total_pl / 10000) * 100) }}%
+          </span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Chart Container -->
+    <div class="bg-white rounded-lg shadow-lg p-8">
+      <h3 class="text-xl font-bold mb-4">Price Chart with Trade Markers</h3>
+      <div id="loadingChart" class="flex items-center justify-center" style="height: 500px;">
+        <div class="text-center">
+          <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+          <p class="text-gray-600">Loading chart data...</p>
+        </div>
+      </div>
+      <div id="chart" class="w-full hidden" style="height: 500px;"></div>
+      <div id="chartError" class="hidden p-4 bg-yellow-50 border border-yellow-200 rounded-md mt-4">
+        <p class="text-yellow-800 text-sm">
+          Unable to load chart data. This backtest may not have trade and market data available.
+          <a href="/backtests/{{ backtest.id }}/view" class="text-blue-600 hover:underline">View detail page</a>
+        </p>
+      </div>
+      <div id="chartInfo" class="hidden mt-4 text-sm text-gray-600">
+        <p>Hover over trade markers to see execution details. Scroll to zoom, drag to pan.</p>
+      </div>
+    </div>
+
+    <!-- Metrics Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+      <div class="bg-white rounded-lg shadow-lg p-6">
+        <h3 class="text-lg font-bold mb-4">Trading Activity</h3>
+        <div class="space-y-2">
+          {% if backtest.positive_trades is not none and backtest.negative_trades is not none %}
+          <div class="flex justify-between">
+            <span class="text-gray-600">Total Trades:</span>
+            <span class="font-semibold">{{ backtest.positive_trades + backtest.negative_trades }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-green-600">Winning:</span>
+            <span class="font-semibold">{{ backtest.positive_trades }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-red-600">Losing:</span>
+            <span class="font-semibold">{{ backtest.negative_trades }}</span>
+          </div>
+          {% if (backtest.positive_trades + backtest.negative_trades) > 0 %}
+          <div class="flex justify-between">
+            <span class="text-gray-600">Win Rate:</span>
+            <span class="font-semibold">{{ "%.1f"|format((backtest.positive_trades / (backtest.positive_trades + backtest.negative_trades)) * 100) }}%</span>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-gray-400">No trade data available</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow-lg p-6">
+        <h3 class="text-lg font-bold mb-4">Risk Metrics</h3>
+        <div class="space-y-2">
+          {% if backtest.sharpe_ratio is not none %}
+          <div class="flex justify-between">
+            <span class="text-gray-600">Sharpe Ratio:</span>
+            <span class="font-semibold">{{ "%.3f"|format(backtest.sharpe_ratio) }}</span>
+          </div>
+          {% endif %}
+          {% if backtest.max_drawdown is not none %}
+          <div class="flex justify-between">
+            <span class="text-gray-600">Max Drawdown:</span>
+            <span class="font-semibold text-red-600">{{ "%.2f"|format(backtest.max_drawdown) }}%</span>
+          </div>
+          {% endif %}
+          {% if backtest.win_loss_ratio is not none %}
+          <div class="flex justify-between">
+            <span class="text-gray-600">Win/Loss Ratio:</span>
+            <span class="font-semibold">{{ "%.2f"|format(backtest.win_loss_ratio) }}</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow-lg p-6">
+        <h3 class="text-lg font-bold mb-4">Actions</h3>
+        <div class="space-y-2">
+          <a href="/backtests/{{ backtest.id }}/view"
+             class="block w-full text-center bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700">
+            View Full Details
+          </a>
+          <a href="/backtests/run"
+             class="block w-full text-center bg-gray-200 text-gray-800 py-2 px-4 rounded-md hover:bg-gray-300">
+            Run Another Backtest
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/tradingview-chart.js"></script>
+  <script>
+    // Load chart data and render
+    const backtestId = '{{ backtest.id }}';
+
+    async function loadChartData() {
+      try {
+        // Fetch chart data from API
+        const response = await fetch(`/api/backtests/${backtestId}/chart-data`);
+
+        if (!response.ok) {
+          throw new Error(`API returned ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+
+        // Hide loading, show chart
+        document.getElementById('loadingChart').classList.add('hidden');
+        document.getElementById('chart').classList.remove('hidden');
+        document.getElementById('chartInfo').classList.remove('hidden');
+
+        // Initialize TradingView chart with market data and trades
+        window.TradingViewChart.init('chart', data.market_data, data.trades);
+
+      } catch (error) {
+        console.error('Error loading chart:', error);
+        document.getElementById('loadingChart').classList.add('hidden');
+        document.getElementById('chartError').classList.remove('hidden');
+
+        // Update error message with more details
+        const errorElement = document.getElementById('chartError').querySelector('p');
+        if (error.message.includes('404')) {
+          errorElement.innerHTML = 'Chart data not available. This backtest may have been run before visualization was implemented, or the server was restarted. <a href="/backtests/run" class="text-blue-600 hover:underline">Run a new backtest</a> to see charts.';
+        } else {
+          errorElement.innerHTML = `Unable to load chart data: ${error.message}. <a href="/backtests/{{ backtest.id }}/view" class="text-blue-600 hover:underline">View detail page</a>`;
+        }
+      }
+    }
+
+    // Load on page ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadChartData);
+    } else {
+      loadChartData();
+    }
+  </script>
+</body>
+</html>

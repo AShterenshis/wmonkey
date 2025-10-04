@@ -5,13 +5,14 @@ Calculates trading strategy performance metrics.
 """
 
 import numpy as np
-from typing import List, Dict
+from typing import List, Dict, Union
+from lib.src.models.models import Trade
 
 class PerformanceMetrics:
     """Calculate comprehensive trading performance metrics"""
 
     @staticmethod
-    def calculate_metrics(equity_curve: List[Dict], trades: List[Dict], initial_balance: float) -> Dict:
+    def calculate_metrics(equity_curve: List[Dict], trades: List[Union[Dict, Trade]], initial_balance: float) -> Dict:
         """
         Calculate all performance metrics.
 
@@ -66,19 +67,35 @@ class PerformanceMetrics:
         }
 
     @staticmethod
-    def _is_profitable_trade(trade: Dict, all_trades: List[Dict]) -> bool:
+    def _get_trade_direction(trade: Union[Dict, Trade]) -> str:
+        """Get trade direction from either Dict or Trade object"""
+        if isinstance(trade, Trade):
+            return trade.direction
+        return trade.get('type', trade.get('direction', ''))
+
+    @staticmethod
+    def _get_trade_price(trade: Union[Dict, Trade]) -> float:
+        """Get trade price from either Dict or Trade object"""
+        if isinstance(trade, Trade):
+            return trade.price
+        return trade['price']
+
+    @staticmethod
+    def _is_profitable_trade(trade: Union[Dict, Trade], all_trades: List[Union[Dict, Trade]]) -> bool:
         """Check if a trade was profitable"""
-        if trade['type'] == 'SELL':
+        direction = PerformanceMetrics._get_trade_direction(trade)
+        if direction == 'SELL':
             # Find corresponding buy
-            for t in reversed(all_trades[:all_trades.index(trade)]):
-                if t['type'] == 'BUY':
-                    return trade['price'] > t['price']
+            trade_idx = all_trades.index(trade)
+            for t in reversed(all_trades[:trade_idx]):
+                if PerformanceMetrics._get_trade_direction(t) == 'BUY':
+                    return PerformanceMetrics._get_trade_price(trade) > PerformanceMetrics._get_trade_price(t)
         return False
 
     @staticmethod
-    def _is_closed_trade(trade: Dict, all_trades: List[Dict]) -> bool:
+    def _is_closed_trade(trade: Union[Dict, Trade], all_trades: List[Union[Dict, Trade]]) -> bool:
         """Check if a trade position was closed"""
-        return trade['type'] == 'SELL'
+        return PerformanceMetrics._get_trade_direction(trade) == 'SELL'
 
     @staticmethod
     def _calculate_sharpe_ratio(returns: np.ndarray, risk_free_rate: float = 0.02) -> float:
@@ -112,7 +129,14 @@ class PerformanceMetrics:
         return max_dd
 
     @staticmethod
-    def _calculate_avg_trade_duration(trades: List[Dict]) -> float:
+    def _get_trade_timestamp(trade: Union[Dict, Trade]) -> Union[int, str]:
+        """Get trade timestamp from either Dict or Trade object"""
+        if isinstance(trade, Trade):
+            return trade.timestamp
+        return trade['timestamp']
+
+    @staticmethod
+    def _calculate_avg_trade_duration(trades: List[Union[Dict, Trade]]) -> float:
         """Calculate average trade duration in hours"""
         if len(trades) < 2:
             return 0.0
@@ -121,10 +145,22 @@ class PerformanceMetrics:
         buy_time = None
 
         for trade in trades:
-            if trade['type'] == 'BUY':
-                buy_time = trade['timestamp']
-            elif trade['type'] == 'SELL' and buy_time:
-                duration_ms = trade['timestamp'] - buy_time
+            direction = PerformanceMetrics._get_trade_direction(trade)
+            timestamp = PerformanceMetrics._get_trade_timestamp(trade)
+
+            if direction == 'BUY':
+                buy_time = timestamp
+            elif direction == 'SELL' and buy_time:
+                # Handle both int (milliseconds) and string (ISO 8601) timestamps
+                if isinstance(timestamp, str):
+                    from datetime import datetime
+                    timestamp_ms = int(datetime.fromisoformat(timestamp.replace('Z', '+00:00')).timestamp() * 1000)
+                    buy_time_ms = int(datetime.fromisoformat(buy_time.replace('Z', '+00:00')).timestamp() * 1000) if isinstance(buy_time, str) else buy_time
+                else:
+                    timestamp_ms = timestamp
+                    buy_time_ms = buy_time
+
+                duration_ms = timestamp_ms - buy_time_ms
                 duration_hours = duration_ms / (1000 * 60 * 60)
                 durations.append(duration_hours)
                 buy_time = None

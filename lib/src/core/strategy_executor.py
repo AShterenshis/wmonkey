@@ -6,6 +6,7 @@ Executes trading strategies with a sandboxed context.
 
 import numpy as np
 from typing import List, Dict, Any
+from lib.src.models.models import Trade
 
 class TradingContext:
     """Context object passed to strategy functions"""
@@ -120,12 +121,57 @@ class StrategyExecutor:
                 'position': self.context.position
             })
 
+        # Convert trades to Trade objects with P/L calculation
+        trade_objects = self._convert_to_trade_objects(self.context.trades)
+
         return {
             'context': self.context,
             'final_equity': self.context.equity_curve[-1]['equity'] if self.context.equity_curve else initial_balance,
-            'trades': self.context.trades,
+            'trades': trade_objects,
             'equity_curve': self.context.equity_curve
         }
+
+    def _convert_to_trade_objects(self, trades_list: List[Dict]) -> List[Trade]:
+        """Convert internal trade dicts to Trade objects with P/L"""
+        trade_objects = []
+        entry_price = None
+        entry_quantity = 0
+
+        for trade in trades_list:
+            # Convert timestamp to ISO 8601 format
+            timestamp = trade['timestamp']
+            if isinstance(timestamp, int):
+                from datetime import datetime
+                timestamp = datetime.fromtimestamp(timestamp / 1000).isoformat() + 'Z'
+
+            direction = trade['type']
+            price = trade['price']
+            quantity = trade['quantity']
+            commission = trade['commission']
+
+            # Calculate P/L
+            pl = 0.0
+            if direction == 'BUY':
+                entry_price = price
+                entry_quantity = quantity
+            elif direction == 'SELL' and entry_price:
+                # Calculate profit/loss for closing position
+                pl = (price - entry_price) * quantity - trade['commission']
+                # If we also had commission on entry, subtract it
+                if trade_objects:
+                    pl -= trade_objects[-1].commission
+
+            trade_obj = Trade(
+                timestamp=timestamp,
+                direction=direction,
+                price=price,
+                quantity=quantity,
+                commission=commission,
+                pl=pl
+            )
+            trade_objects.append(trade_obj)
+
+        return trade_objects
 
     def _execute_order(self, quantity: int, price: float):
         """Execute an order"""

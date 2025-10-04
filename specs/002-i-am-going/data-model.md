@@ -64,3 +64,51 @@
     *   `low`: The lowest price
     *   `close`: The closing price
     *   `volume`: The trading volume
+
+## Phase 5 Enhancements: User-Initiated Backtest
+
+### Timeframe (Enum)
+
+*   **Description**: Supported trading timeframes/intervals for backtesting.
+*   **Values**: `1m`, `5m`, `15m`, `1h`, `4h`, `1d`
+*   **Mapping**: Direct mapping to Binance API interval parameter
+
+### BacktestRequest
+
+*   **Description**: Request payload for user-initiated backtest with configurable parameters.
+*   **Fields**:
+    *   `strategy_id`: UUID of the strategy to backtest (FK to Trading Strategy)
+    *   `symbol`: Trading instrument (e.g., "BTCUSDT", "ETHUSDT")
+    *   `interval`: Timeframe for candlesticks (e.g., "1d", "1h", "15m")
+    *   `start_date`: Start date for backtest period (ISO 8601 date string)
+    *   `end_date`: End date for backtest period (ISO 8601 date string)
+    *   `initial_balance`: Starting portfolio balance in quote currency (default: 10000.0)
+*   **Validation Rules**:
+    *   `strategy_id` must exist in database
+    *   `symbol` must be in supported list (BTCUSDT, ETHUSDT)
+    *   `interval` must be valid Timeframe enum value
+    *   `start_date` < `end_date`
+    *   Date range must have at least 90% data coverage
+    *   `initial_balance` > 0
+
+### Trade
+
+*   **Description**: Individual trade execution record for chart visualization.
+*   **Fields**:
+    *   `timestamp`: Trade execution time (ISO 8601 datetime string)
+    *   `direction`: Trade direction ("BUY" or "SELL")
+    *   `price`: Execution price in quote currency
+    *   `quantity`: Trade size in base currency
+    *   `commission`: Trading fee in quote currency
+    *   `pl`: Profit/loss for this trade in quote currency (0 for opening trade)
+*   **Relationships**: Array of Trade objects embedded in BacktestResult response
+
+### BacktestResult (Enhanced)
+
+*   **Description**: Extended backtest result with trade-level detail for visualization.
+*   **New Fields** (in addition to existing):
+    *   `trades`: Array of Trade objects (all trade executions)
+    *   `market_data`: Array of candlestick data points for chart rendering
+    *   `interval`: Timeframe used for this backtest (e.g., "1d")
+    *   `symbol`: Trading pair used (e.g., "BTCUSDT")
+*   **Usage**: Returned from POST /backtests/run endpoint with complete data for TradingView chart rendering

@@ -7,7 +7,7 @@ from lib.src.core.metrics import PerformanceMetrics
 
 class BacktestingService:
 
-    def backtest_strategy(self, strategy_id: str, start_time: str, end_time: str, symbol: str = "BTCUSDT", initial_balance: float = 10000.0) -> BacktestResult:
+    def backtest_strategy(self, strategy_id: str, start_time: str, end_time: str, symbol: str = "BTCUSDT", initial_balance: float = 10000.0, interval: str = "1d") -> dict:
         backtest_id = str(uuid.uuid4())
 
         # Get strategy code from database
@@ -26,8 +26,8 @@ class BacktestingService:
         # Fetch market data
         binance = BinanceAPI()
         try:
-            market_data = binance.get_historical_data(symbol, start_time, end_time, interval="1d")
-            print(f"✓ Fetched {len(market_data)} days of data")
+            market_data = binance.get_historical_data(symbol, start_time, end_time, interval=interval)
+            print(f"✓ Fetched {len(market_data)} data points")
         except Exception as e:
             print(f"Error fetching market data: {e}")
             market_data = []
@@ -86,7 +86,7 @@ class BacktestingService:
         conn.commit()
         conn.close()
 
-        return BacktestResult(
+        backtest_result = BacktestResult(
             id=backtest_id,
             strategy_id=strategy_id,
             start_time=start_time,
@@ -99,6 +99,15 @@ class BacktestingService:
             max_drawdown=metrics['max_drawdown'],
             average_trade_duration=metrics['average_trade_duration']
         )
+
+        # Return enhanced result with trades and market data for visualization
+        return {
+            'backtest_result': backtest_result,
+            'trades': execution_result['trades'],
+            'market_data': market_data,
+            'interval': interval,
+            'symbol': symbol
+        }
 
     def get_backtest_result(self, backtest_id: str) -> BacktestResult:
         conn = get_db_connection()

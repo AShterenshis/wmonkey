@@ -1,0 +1,316 @@
+openapi: 3.0.3
+info:
+  title: Backtest Run API
+  description: API for user-initiated backtest with configurable parameters
+  version: 1.0.0
+
+paths:
+  /backtests/run:
+    post:
+      summary: Execute a backtest with user-specified parameters
+      description: |
+        Runs a backtest for a given strategy with configurable trading instrument,
+        timeframe, and date range. Returns complete backtest results including
+        trade-level detail and market data for chart visualization.
+      operationId: runBacktest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BacktestRequest'
+            examples:
+              dailyBacktest:
+                summary: Daily timeframe backtest
+                value:
+                  strategy_id: "48d158bc-1b22-4b73-8ef4-03b5d92b9b1f"
+                  symbol: "BTCUSDT"
+                  interval: "1d"
+                  start_date: "2024-01-01"
+                  end_date: "2024-12-31"
+                  initial_balance: 10000.0
+              hourlyBacktest:
+                summary: Hourly timeframe backtest
+                value:
+                  strategy_id: "48d158bc-1b22-4b73-8ef4-03b5d92b9b1f"
+                  symbol: "ETHUSDT"
+                  interval: "1h"
+                  start_date: "2024-06-01"
+                  end_date: "2024-06-30"
+                  initial_balance: 5000.0
+      responses:
+        '200':
+          description: Backtest executed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BacktestResponse'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                insufficientData:
+                  summary: Insufficient historical data
+                  value:
+                    error: "Insufficient data"
+                    message: "Requested 2024-01-01 to 2024-12-31, but data only available from 2024-03-15"
+                    available_from: "2024-03-15"
+                    available_to: "2024-12-31"
+                invalidInterval:
+                  summary: Invalid timeframe interval
+                  value:
+                    error: "Invalid interval"
+                    message: "Interval '30m' is not supported. Supported intervals: 1m, 5m, 15m, 1h, 4h, 1d"
+        '404':
+          description: Strategy not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                strategyNotFound:
+                  summary: Non-existent strategy
+                  value:
+                    error: "Strategy not found"
+                    message: "Strategy with ID 'invalid-uuid' does not exist"
+
+components:
+  schemas:
+    BacktestRequest:
+      type: object
+      required:
+        - strategy_id
+        - symbol
+        - interval
+        - start_date
+        - end_date
+      properties:
+        strategy_id:
+          type: string
+          format: uuid
+          description: UUID of the strategy to backtest
+          example: "48d158bc-1b22-4b73-8ef4-03b5d92b9b1f"
+        symbol:
+          type: string
+          description: Trading instrument symbol
+          enum: [BTCUSDT, ETHUSDT]
+          example: "BTCUSDT"
+        interval:
+          type: string
+          description: Candlestick timeframe
+          enum: [1m, 5m, 15m, 1h, 4h, 1d]
+          example: "1d"
+        start_date:
+          type: string
+          format: date
+          description: Start date of backtest period (ISO 8601)
+          example: "2024-01-01"
+        end_date:
+          type: string
+          format: date
+          description: End date of backtest period (ISO 8601)
+          example: "2024-12-31"
+        initial_balance:
+          type: number
+          format: float
+          description: Starting portfolio balance
+          default: 10000.0
+          minimum: 0
+          example: 10000.0
+
+    BacktestResponse:
+      type: object
+      required:
+        - backtest_id
+        - strategy_name
+        - symbol
+        - interval
+        - start_date
+        - end_date
+        - total_pl
+        - return_pct
+        - total_trades
+        - trades
+        - market_data
+      properties:
+        backtest_id:
+          type: string
+          format: uuid
+          description: Unique identifier for this backtest execution
+          example: "f4a0c391-da9e-45de-8779-96883a09fec7"
+        strategy_name:
+          type: string
+          description: Name of the strategy used
+          example: "Simple Test Strategy"
+        symbol:
+          type: string
+          description: Trading instrument
+          example: "BTCUSDT"
+        interval:
+          type: string
+          description: Timeframe used
+          example: "1d"
+        start_date:
+          type: string
+          format: date
+          description: Actual start date of backtest
+          example: "2024-01-01"
+        end_date:
+          type: string
+          format: date
+          description: Actual end date of backtest
+          example: "2024-12-31"
+        total_pl:
+          type: number
+          format: float
+          description: Total profit/loss in quote currency
+          example: 1400.89
+        return_pct:
+          type: number
+          format: float
+          description: Return percentage
+          example: 14.01
+        total_trades:
+          type: integer
+          description: Total number of trades executed
+          example: 34
+        positive_trades:
+          type: integer
+          description: Number of winning trades
+          example: 21
+        negative_trades:
+          type: integer
+          description: Number of losing trades
+          example: 13
+        sharpe_ratio:
+          type: number
+          format: float
+          nullable: true
+          description: Annualized Sharpe ratio
+          example: 0.453
+        max_drawdown:
+          type: number
+          format: float
+          nullable: true
+          description: Maximum drawdown percentage
+          example: -5.2
+        trades:
+          type: array
+          description: List of all trade executions
+          items:
+            $ref: '#/components/schemas/Trade'
+        market_data:
+          type: array
+          description: Candlestick data for chart rendering
+          items:
+            $ref: '#/components/schemas/Candlestick'
+
+    Trade:
+      type: object
+      required:
+        - timestamp
+        - direction
+        - price
+        - quantity
+        - commission
+        - pl
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Trade execution time (ISO 8601)
+          example: "2024-01-15T00:00:00Z"
+        direction:
+          type: string
+          enum: [BUY, SELL]
+          description: Trade direction
+          example: "BUY"
+        price:
+          type: number
+          format: float
+          description: Execution price
+          example: 42500.50
+        quantity:
+          type: number
+          format: float
+          description: Trade size in base currency
+          example: 0.23
+        commission:
+          type: number
+          format: float
+          description: Trading fee
+          example: 9.78
+        pl:
+          type: number
+          format: float
+          description: Profit/loss for this trade (0 for opening trade)
+          example: 141.36
+
+    Candlestick:
+      type: object
+      required:
+        - timestamp
+        - open
+        - high
+        - low
+        - close
+        - volume
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Candlestick timestamp (ISO 8601)
+          example: "2024-01-01T00:00:00Z"
+        open:
+          type: number
+          format: float
+          description: Opening price
+          example: 42000.00
+        high:
+          type: number
+          format: float
+          description: Highest price
+          example: 42500.00
+        low:
+          type: number
+          format: float
+          description: Lowest price
+          example: 41800.00
+        close:
+          type: number
+          format: float
+          description: Closing price
+          example: 42300.00
+        volume:
+          type: number
+          format: float
+          description: Trading volume
+          example: 1234567.89
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Error type
+          example: "Insufficient data"
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Requested 2024-01-01 to 2024-12-31, but data only available from 2024-03-15"
+        available_from:
+          type: string
+          format: date
+          description: Start of available data range (for insufficient data errors)
+          example: "2024-03-15"
+        available_to:
+          type: string
+          format: date
+          description: End of available data range (for insufficient data errors)
+          example: "2024-12-31"

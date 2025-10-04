@@ -53,3 +53,54 @@
 
 * **Decision**: The system will be designed to support up to 100 concurrent users and 1,000 saved strategies in the initial version.
 * **Rationale**: This is a reasonable starting point that can be scaled up in the future.
+
+## TradingView Chart Integration (Phase 5 Enhancement)
+
+* **Decision**: Use TradingView Lightweight Charts v4 for backtest result visualization.
+* **Rationale**:
+    * MIT-licensed and free to use
+    * Specifically designed for financial charts (candlesticks, volume, technical indicators)
+    * Lightweight (~50KB gzipped) and performant
+    * Widely adopted in trading applications
+    * Built-in support for markers (trade entry/exit points)
+    * Simple API for integration
+* **Alternatives considered**:
+    * **Chart.js**: General-purpose charting library, less optimized for trading use cases
+    * **Plotly**: Powerful but heavier (~1MB), overkill for this use case
+    * **D3.js**: Too low-level, would require significant custom code
+    * **ApexCharts**: Good alternative, but less trading-specific than TradingView
+* **Integration approach**:
+    * Load from CDN (unpkg.com) to avoid build process
+    * Embed backtest data as JSON in template for initial render
+    * Custom JavaScript module (tradingview-chart.js) for chart initialization and marker rendering
+    * Responsive design with automatic resize handling
+
+## Timeframe/Interval Support (Phase 5 Enhancement)
+
+* **Decision**: Support 6 standard trading intervals: 1m, 5m, 15m, 1h, 4h, 1d
+* **Rationale**:
+    * Covers common trading styles: scalping (1m, 5m), day trading (15m, 1h), swing trading (4h, 1d)
+    * Maps directly to Binance API intervals
+    * Balances flexibility with complexity
+* **Limitations**:
+    * Minute-level data (1m, 5m, 15m) limited by Binance rate limits (1200 requests/min)
+    * Historical data availability varies by interval (typically 1-2 years for minute data)
+* **Implementation**:
+    * Add `interval` parameter to `BacktestingService.backtest_strategy()`
+    * Pass interval to `MarketData.get_historical_data()` as Binance API parameter
+    * No complex conversions needed (UI interval names match Binance API values)
+
+## Backtest Execution Flow (Phase 5 Enhancement)
+
+* **Decision**: Synchronous execution for MVP
+* **Rationale**:
+    * Typical backtest completes in <5 seconds (1 year daily data)
+    * Simpler architecture (no background jobs, no polling)
+    * Acceptable UX with loading spinner
+* **Trade-offs**:
+    * Server blocks during execution (low risk for <5s operations)
+    * Single-threaded (acceptable for 2-5 concurrent users)
+* **Future enhancements**:
+    * Async execution with Celery for multi-year backtests
+    * WebSocket for real-time progress updates
+    * Background job queue for parameter tuning (many backtests)
